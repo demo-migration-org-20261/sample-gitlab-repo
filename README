@@ -1,0 +1,277 @@
+Secure Desktop Data Loss Prevention Agent (React + Electron + Node + Native Monitoring)
+Feature Overview Document
+1. Introduction
+
+Secure Desktop Agent is a lightweight, cross-platform Data Loss Prevention (DLP) client built using:
+
+Electron (Main Process)
+
+React UI (Renderer)
+
+Node.js backend
+
+OS-level file monitoring (via Parcel Watcher / Native C++ hooks)
+
+Local JSON-based activity database
+
+Real-time user notifications
+
+Enterprise-approved channel enforcement (Teams, Outlook, OneDrive)
+
+The goal is to protect company-sensitive files from being leaked through personal apps, removable media, and unauthorized sharing channels.
+
+2. Core Capabilities
+2.1 Real-Time OS File Monitoring
+
+The agent monitors the user’s system in real-time, capturing:
+
+File creation
+
+File modification
+
+File deletion
+
+File renaming
+
+ZIP/RAR/7z compression attempts
+
+Uploads made by Microsoft Teams / Outlook / OneDrive
+
+File access in private apps (Gmail, WhatsApp, Telegram, etc.)
+
+This monitoring covers the entire user home directory.
+
+2.2 Corporate Channel Enforcement (Allowed Channels)
+
+The agent allows uploading files only through official secure channels:
+
+Allowed Channel	Detection Logic
+Microsoft Teams (all versions)	teams2/, microsoft.teams/, Teams Chat Files
+Microsoft Outlook	com.microsoft.outlook/
+OneDrive	OneDrive, FileProvider, StandaloneSuite
+SharePoint	sharepoint paths inside OneDrive
+
+Any upload in these paths is:
+
+Logged in DB
+
+Logged in backend (if available)
+
+Displayed in UI
+
+Shown as a “Corporate Upload” event
+
+Not blocked
+
+2.3 Blocking Private Channels (Unauthorized Apps)
+
+The agent blocks any file shared through personal or risky channels:
+
+Blocked Channel	Examples
+Gmail	mail.google.com, Gmail App
+WhatsApp	com.whatsapp, WhatsApp Desktop
+Telegram	org.telegram
+Slack	except Microsoft Slack corporate case
+Google Drive	drive.google.com
+Dropbox	com.getdropbox
+iCloud Drive	com.apple.clouddocs
+USB / External Drives	/Volumes/, D:/, E:/ etc.
+Browsers	Chrome/Safari/Firefox downloads
+
+When a violation occurs, the agent:
+
+Blocks the file immediately
+
+Deletes the unauthorized copy
+
+Writes a log entry (user, device, file, time, reason)
+
+Sends violation event to backend
+
+Shows the user a red security alert popup
+
+2.4 ZIP Compression Protection
+
+Whenever a user creates a .zip, .rar, or .7z file:
+
+A confirmation dialog appears
+
+“Allow” → save
+
+“Block” → auto-delete zip
+
+Activity stored in DB
+
+Popup message shown
+
+Admin notified
+
+This protects users from zipping sensitive project folders and accidentally sharing them externally.
+
+2.5 Local Forensic Logging Database
+
+All events are saved to:
+
+~/secure-agent-db.json
+
+
+Each log entry contains:
+
+action (upload, violation, zip_create, file_added, file_deleted, etc.)
+
+filePath
+
+fileName
+
+deviceId
+
+user
+
+channel
+
+time
+
+The UI can read and display all logs instantly.
+
+2.6 Unique Device Identification
+
+Using node-machine-id, the client stores:
+
+A permanent hashed Device ID
+
+The user account name
+
+This ensures logs are tied to:
+
+specific device
+
+specific user
+
+specific activity
+
+2.7 Real-Time Desktop Notifications (Toast)
+
+Whenever any sensitive action happens, the agent triggers a toast:
+
+"Your activity is reported to admin"
+
+"Compression blocked"
+
+"Unauthorized channel blocked"
+
+"Corporate upload logged"
+
+"File created inside secure zone"
+
+"Suspicious file modified"
+
+Users always know what is being monitored.
+
+2.8 Elegant Tray Application
+
+The agent runs silently in system tray:
+
+Always running in background
+
+Cannot be exited without admin password
+
+Clicking tray opens dashboard
+
+Auto-starts at system boot
+
+2.9 Simple Admin Mode
+
+An internal admin authentication (admin123) allows access to:
+
+All logs
+
+Summary risk score
+
+Device metadata
+
+Corporate activity summary
+
+2.10 Backend Reporting (Optional)
+
+The agent can call a backend API:
+
+event/corporate_upload
+
+event/violation
+
+event/zip_create
+
+fetchDevices()
+
+fetchDeviceLogs(deviceId)
+
+Supports organization-wide monitoring.
+
+3. Architecture Overview
+Electron (Main Process)
+
+File watcher
+
+Channel detection
+
+Blocking engine
+
+ZIP enforcement
+
+IPC events to UI
+
+Backend API calls
+
+React UI (Renderer)
+
+Live risk score
+
+Activity feed
+
+Admin panel
+
+Device details
+
+Toast notifications
+
+Node backend helpers
+
+Local DB
+
+Machine ID
+
+Native dialogs
+
+4. Why This Agent Is Powerful
+
+Enforces corporate-only upload ecosystem
+
+Prevents file exfiltration
+
+Real-time logs for forensic audit
+
+Non-intrusive for normal work
+
+Electron + React means cross-platform
+
+Local DB avoids complex dependencies
+
+Support for C++ hooks (future kernel-level DLP)
+
+5. Future Enhancements
+
+Kernel-level monitoring (macOS EndpointSecurity, Windows minifilter)
+
+AI-based behavior anomaly scoring
+
+Policy-based dynamic rules
+
+Screenshot protection
+
+Clipboard protection
+
+Remote admin policy push
+
+USB encryption
+
+Encrypted secure workspace

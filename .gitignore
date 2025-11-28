@@ -1,0 +1,17 @@
+# Node / frontend / backend deps & builds
+node_modules/
+dist/
+build/
+
+# Electron / packaged app / release artifacts
+release/
+*.dmg
+*.blockmap
+
+# Extra tool installers / large packages
+resources/osquery/macos/
+*.pkg
+
+# General noise
+.DS_Store
+*.log
